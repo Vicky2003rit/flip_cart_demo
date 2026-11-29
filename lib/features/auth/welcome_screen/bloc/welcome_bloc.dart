@@ -9,7 +9,7 @@ class WelcomeBloc extends Bloc<WelcomeEvent, WelcomeState> {
     on<LoginButtonPressed>(_onLoginButtonPressed);
     on<ResetWelcomeEvent>(_onResetWelcome);
   }
-
+  
   void _onCreateAccountButtonPressed(
     CreateAccountButtonPressed event,
     Emitter<WelcomeState> emit,

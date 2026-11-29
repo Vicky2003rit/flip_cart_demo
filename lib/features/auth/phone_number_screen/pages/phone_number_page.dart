@@ -1,3 +1,4 @@
+import 'package:flip_cart_demo/features/auth/otp_verification_screen/pages/otp_verification_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -30,18 +31,16 @@ class _PhoneNumberPageState extends State<PhoneNumberPage> {
         if (state.status == PhoneNumberStatus.otpRequested) {
           debugPrint('OTP requested for: +91${state.phoneNumber}');
 
-          /*
-            Next step:
+          // Next step:
 
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => OtpVerificationPage(
-                  phoneNumber: '+91${state.phoneNumber}',
-                ),
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => OtpVerificationPage(
+                phoneNumber: '+91${state.phoneNumber}',
               ),
-            );
-          */
+            ),
+          );
         }
 
         if (state.status == PhoneNumberStatus.failure) {
@@ -194,6 +193,7 @@ class _PhoneNumberPageState extends State<PhoneNumberPage> {
                     // Button is enabled only if the number has exactly 10 digits
                     // and OTP is not currently being sent.
                     final canContinue = state.isPhoneNumberValid && !isLoading;
+                    debugPrint("Can continue: " + canContinue.toString());
 
                     return SizedBox(
                       height: 52,

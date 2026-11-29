@@ -1,6 +1,8 @@
 import 'package:flip_cart_demo/features/auth/phone_number_screen/bloc/phone_number_event.dart';
 import 'package:flip_cart_demo/features/auth/phone_number_screen/bloc/phone_number_state.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class PhoneNumberBloc extends Bloc<PhoneNumberEvent, PhoneNumberState> {
   PhoneNumberBloc() : super(const PhoneNumberState()) {
@@ -8,6 +10,8 @@ class PhoneNumberBloc extends Bloc<PhoneNumberEvent, PhoneNumberState> {
     on<SendOtpButtonPressedEvent>(_onSendOtpButtonPressed);
     on<ResetPhoneNumberEvent>(_onResetPhoneNumber);
   }
+
+  String selectedCountryCode = "+91";
 
   void _onPhoneNumberChanged(
     PhoneNumberChangedEvent event,
@@ -66,23 +70,38 @@ class PhoneNumberBloc extends Bloc<PhoneNumberEvent, PhoneNumberState> {
       ),
     );
 
-    /*
-      Firebase OTP code will be added in the next step.
+    try {
+      final fullNumber = '$selectedCountryCode${state.phoneNumber}';
 
-      Later, call FirebaseAuth.instance.verifyPhoneNumber(
-        phoneNumber: '+91${state.phoneNumber}',
-        ...
+      final doc = await FirebaseFirestore.instance
+          .collection('registeredPhones')
+          .doc(fullNumber)
+          .get();
+
+      if (doc.exists) {
+        emit(
+          state.copyWith(
+            status: PhoneNumberStatus.invalidNumber,
+            errorMessage: 'This number is already registered. Please log in.',
+          ),
+        );
+        return;
+      }
+
+      emit(
+        state.copyWith(
+          status: PhoneNumberStatus.otpRequested,
+        ),
       );
-    */
-
-    // Temporary success state for navigation testing.
-    await Future.delayed(const Duration(milliseconds: 500));
-
-    emit(
-      state.copyWith(
-        status: PhoneNumberStatus.otpRequested,
-      ),
-    );
+    } catch (e) {
+      debugPrint('Firestore check error: $e');
+      emit(
+        state.copyWith(
+          status: PhoneNumberStatus.invalidNumber,
+          errorMessage: 'Error: $e',
+        ),
+      );
+    }
   }
 
   void _onResetPhoneNumber(
